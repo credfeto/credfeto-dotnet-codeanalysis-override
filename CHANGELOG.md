@@ -32,11 +32,11 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Drop net9.0 target framework support; target net10.0 only (#51)
 - IniFile parsing no longer copies comment lines in O(N^2) and Load(string) avoids a redundant copy
 - Target .NET 11 and enable runtime-async (#70)
-- SDK - Updated DotNet SDK to 11.0.100
 - Cmd tool is published as a Native AOT, trimmed dotnet tool (linux-x64 native package) (#71)
 - Replaced Cocona with ConsoleAppFramework for command-line parsing (#71)
 - Replaced Serilog with Microsoft.Extensions.Logging.Console; the log output format has changed (#71)
 - Library Credfeto.DotNet.Code.Analysis.Overrides is marked IsAotCompatible
+- SDK - Updated DotNet SDK to 11.0.101
 ### Deprecated
 ### Removed
 ### Deployment Changes
