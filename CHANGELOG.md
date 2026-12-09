@@ -37,6 +37,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Replaced Serilog with Microsoft.Extensions.Logging.Console; the log output format has changed (#71)
 - Library Credfeto.DotNet.Code.Analysis.Overrides is marked IsAotCompatible
 - SDK - Updated DotNet SDK to 11.0.101
+- Target linux-x64 only so restore no longer downloads other platforms' runtime packs
 ### Deprecated
 ### Removed
 ### Deployment Changes
