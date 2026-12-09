@@ -38,6 +38,7 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - Replaced Serilog with Microsoft.Extensions.Logging.Console; the log output format has changed (#71)
 - Library Credfeto.DotNet.Code.Analysis.Overrides is marked IsAotCompatible
 - Target linux-x64 only so restore no longer downloads other platforms' runtime packs
+- Updated Meziantou.Analyzer to 3.0.247 (2.0.212 no longer resolves, NU1603)
 ### Deprecated
 ### Removed
 ### Deployment Changes
