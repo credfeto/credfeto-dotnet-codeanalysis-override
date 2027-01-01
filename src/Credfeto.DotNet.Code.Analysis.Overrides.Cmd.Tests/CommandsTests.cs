@@ -16,39 +16,6 @@ public sealed class CommandsTests : IntegrationTestBase
         : base(output) { }
 
     [Fact]
-    public static void IsUnknownCommand_WithNoArguments_ReturnsFalse()
-    {
-        Assert.False(
-            condition: Commands.IsUnknownCommand([]),
-            userMessage: "No arguments should show help, not an error"
-        );
-    }
-
-    [Fact]
-    public static void IsUnknownCommand_WithKnownCommandFollowedByOptions_ReturnsFalse()
-    {
-        Assert.False(
-            condition: Commands.IsUnknownCommand(["ruleset", "-r", "not-a-command", "-c", "--unknown"]),
-            userMessage: "Only the first argument names the command"
-        );
-    }
-
-    [Theory]
-    [InlineData("ruleset", false)]
-    [InlineData("globalconfig", false)]
-    [InlineData("self-test", false)]
-    [InlineData("-h", false)]
-    [InlineData("--help", false)]
-    [InlineData("--version", false)]
-    [InlineData("not-a-command", true)]
-    [InlineData("Ruleset", true)]
-    [InlineData("--unknown", true)]
-    public static void IsUnknownCommand_ChecksTheFirstArgument(string firstArgument, bool expected)
-    {
-        Assert.Equal(expected: expected, actual: Commands.IsUnknownCommand([firstArgument]));
-    }
-
-    [Fact]
     public void RunSelfTest_WithApplicationServices_ReturnsSuccessExitCode()
     {
         Commands commands = new(this.GetTypedLogger<Commands>());

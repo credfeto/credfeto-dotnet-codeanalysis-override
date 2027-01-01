@@ -1,11 +1,9 @@
 using System;
-using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
-using ConsoleAppFramework;
 using Credfeto.DotNet.Code.Analysis.Overrides.Cmd.Constants;
 using Credfeto.DotNet.Code.Analysis.Overrides.Cmd.LoggingExtensions;
 using Credfeto.DotNet.Code.Analysis.Overrides.Cmd.Setup;
@@ -19,30 +17,18 @@ namespace Credfeto.DotNet.Code.Analysis.Overrides.Cmd;
 [SuppressMessage(
     category: "Microsoft.Performance",
     checkId: "CA1812:AvoidUninstantiatedInternalClasses",
-    Justification = "Instantiated by ConsoleAppFramework"
+    Justification = "Instantiated through ActivatorUtilities"
 )]
 [SuppressMessage(
     category: "ReSharper",
     checkId: "ClassNeverInstantiated.Global",
-    Justification = "Instantiated by ConsoleAppFramework"
+    Justification = "Instantiated through ActivatorUtilities"
 )]
 internal sealed class Commands
 {
     public const string Ruleset = "ruleset";
     public const string GlobalConfig = "globalconfig";
     public const string SelfTestCommand = "self-test";
-
-    // ConsoleAppFramework shows help for anything else without failing, so these are the only first arguments
-    // that must not be reported as an unknown command.
-    private static readonly FrozenSet<string> KnownFirstArguments = new[]
-    {
-        Ruleset,
-        GlobalConfig,
-        SelfTestCommand,
-        CommandArguments.ShortHelp,
-        CommandArguments.LongHelp,
-        "--version",
-    }.ToFrozenSet(StringComparer.Ordinal);
 
     private readonly ILogger<Commands> _logger;
 
@@ -56,17 +42,6 @@ internal sealed class Commands
         this._logger = logger;
     }
 
-    public static bool IsUnknownCommand(IReadOnlyList<string> args)
-    {
-        return args is [string first, ..] && !KnownFirstArguments.Contains(first);
-    }
-
-    [Command(Ruleset)]
-    [SuppressMessage(
-        category: "ReSharper",
-        checkId: "UnusedMember.Global",
-        Justification = "Used by ConsoleAppFramework"
-    )]
     public async Task<int> UpdateRulesetAsync(string ruleset, string changes, CancellationToken cancellationToken)
     {
         IReadOnlyList<RuleChange> changeSet = await ChangeSet.LoadAsync(
@@ -107,12 +82,6 @@ internal sealed class Commands
         return ruleNotPresent ? ExitCodes.Error : ExitCodes.Success;
     }
 
-    [Command(GlobalConfig)]
-    [SuppressMessage(
-        category: "ReSharper",
-        checkId: "UnusedMember.Global",
-        Justification = "Used by ConsoleAppFramework"
-    )]
     public async Task<int> UpdateGlobalConfigAsync(string ruleset, string changes, CancellationToken cancellationToken)
     {
         IReadOnlyList<RuleChange> changeSet = await ChangeSet.LoadAsync(
@@ -151,8 +120,7 @@ internal sealed class Commands
         return ExitCodes.Success;
     }
 
-    [Command(SelfTestCommand)]
-    public int RunSelfTest([FromServices] IServiceProvider services)
+    public int RunSelfTest(IServiceProvider services)
     {
         SelfTest.Verify(services);
         this._logger.SelfTestPassed();

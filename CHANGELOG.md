@@ -39,8 +39,11 @@ Please ADD ALL Changes to the UNRELEASED SECTION and not a specific release
 - SDK - Updated DotNet SDK to 11.0.101
 - Target linux-x64 only so restore no longer downloads other platforms' runtime packs
 - Updated Meziantou.Analyzer to 3.0.247 (2.0.212 no longer resolves, NU1603)
+- Replaced ConsoleAppFramework with System.CommandLine so the trimmed, native AOT tool publishes
+- Dependencies - Updated FunFair.Test to 6.4.8.3147 and xunit.v3.aot.mtp-v2 to 4.0.4
 ### Deprecated
 ### Removed
+- Obsolete SecurityCodeScan.VS2019 and SourceLink.Create.CommandLine package references
 ### Deployment Changes
 
 <!--
