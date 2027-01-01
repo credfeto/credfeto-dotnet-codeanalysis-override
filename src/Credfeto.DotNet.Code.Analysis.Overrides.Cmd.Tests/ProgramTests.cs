@@ -108,6 +108,41 @@ public sealed class ProgramTests : IntegrationTestBase
     }
 
     [Fact]
+    public async Task MainWithNoArgumentsShowsHelpAndLeavesSuccessExitCode()
+    {
+        int exitCode = await RunMainAsync(initialExitCode: ExitCodes.Error);
+
+        Assert.Equal(expected: ExitCodes.Success, actual: exitCode);
+    }
+
+    [Fact]
+    public async Task MainWithVersionSwitchLeavesSuccessExitCode()
+    {
+        int exitCode = await RunMainAsync(initialExitCode: ExitCodes.Error, "--version");
+
+        Assert.Equal(expected: ExitCodes.Success, actual: exitCode);
+    }
+
+    [Theory]
+    [InlineData("ruleset")]
+    [InlineData("globalconfig")]
+    public static async Task MainCommandHelpListsShortAliasesAsync(string command)
+    {
+        string output = await CaptureOutputAsync(command, "--help");
+
+        Assert.Contains(
+            expectedSubstring: "-r, --ruleset",
+            actualString: output,
+            comparisonType: StringComparison.Ordinal
+        );
+        Assert.Contains(
+            expectedSubstring: "-c, --changes",
+            actualString: output,
+            comparisonType: StringComparison.Ordinal
+        );
+    }
+
+    [Fact]
     public async Task MainWithSelfTestSwitchLeavesSuccessExitCode()
     {
         int originalExitCode = Environment.ExitCode;
@@ -279,6 +314,29 @@ public sealed class ProgramTests : IntegrationTestBase
 
         Assert.Equal(expected: ExitCodes.Error, actual: exitCode);
         loggerFactory.Received(1).CreateLogger("Program");
+    }
+
+    private static async Task<string> CaptureOutputAsync(params string[] args)
+    {
+        TextWriter originalOut = Console.Out;
+        int originalExitCode = Environment.ExitCode;
+
+        await using (StringWriter output = new())
+        {
+            try
+            {
+                Console.SetOut(TextWriter.Synchronized(output));
+
+                await Credfeto.DotNet.Code.Analysis.Overrides.Cmd.Program.Main(args);
+            }
+            finally
+            {
+                Console.SetOut(originalOut);
+                Environment.ExitCode = originalExitCode;
+            }
+
+            return output.ToString();
+        }
     }
 
     private static async Task<int> RunMainAsync(int initialExitCode, params string[] args)

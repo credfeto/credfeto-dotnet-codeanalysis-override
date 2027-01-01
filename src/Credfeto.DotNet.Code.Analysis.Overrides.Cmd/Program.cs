@@ -1,9 +1,9 @@
 using System;
+using System.CommandLine;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
-using ConsoleAppFramework;
 using Credfeto.DotNet.Code.Analysis.Overrides.Cmd.Constants;
 using Credfeto.DotNet.Code.Analysis.Overrides.Cmd.LoggingExtensions;
 using Credfeto.DotNet.Code.Analysis.Overrides.Cmd.Setup;
@@ -45,26 +45,20 @@ internal static class Program
 
     internal static async Task RunCommandAsync(string[] args, IServiceProvider services)
     {
-        if (Commands.IsUnknownCommand(args))
-        {
-            Environment.ExitCode = ExitCodes.Error;
-        }
+        // An argument that starts with @ is a file name, not a file of more arguments.
+        ParserConfiguration parserConfiguration = new() { ResponseFileTokenReplacer = null };
 
-        ConsoleApp.ServiceProvider = services;
+        // The parser skips a first argument that matches the tool's own name, so the name is always passed ahead of the
+        // real arguments.
+        ParseResult parsed = CommandLineDefinition
+            .CreateRootCommand(services)
+            .Parse(args: [CommandLineDefinition.ToolName, .. args], configuration: parserConfiguration);
 
-        ConsoleApp.ConsoleAppBuilder app = ConsoleApp.Create();
-        app.UseFilter<UnhandledExceptionFilter>();
-        app.Add<Commands>();
+        // Exceptions must reach RunGuardedAsync so they are logged and mapped to the error exit code.
+        InvocationConfiguration invocationConfiguration = new() { EnableDefaultExceptionHandler = false };
 
-        // The caller owns the service provider and disposes it after the run.
-        await app.RunAsync(
-            args: CommandArguments.ExpandAliases(args),
-            disposeServiceProvider: false,
-            cancellationToken: CancellationToken.None
-        );
-        await CommandArguments.WriteHelpExtrasAsync(
-            args: args,
-            output: Console.Out,
+        Environment.ExitCode = await parsed.InvokeAsync(
+            configuration: invocationConfiguration,
             cancellationToken: CancellationToken.None
         );
     }

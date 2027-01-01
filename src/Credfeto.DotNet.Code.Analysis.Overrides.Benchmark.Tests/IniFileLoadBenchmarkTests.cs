@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using BenchmarkDotNet.Loggers;
 using BenchmarkDotNet.Reports;
 using FunFair.Test.Common;
@@ -20,9 +21,11 @@ public sealed class IniFileLoadBenchmarkTests : LoggingTestBase
         : base(output) { }
 
     [Fact]
-    public void LoadLargeLeadingCommentBlock_DoesNotExceedAllocationCeiling()
+    public async Task LoadLargeLeadingCommentBlock_DoesNotExceedAllocationCeilingAsync()
     {
-        (Summary summary, AccumulationLogger logger) = Benchmark<IniFileLoadBenchmark>();
+        (Summary summary, AccumulationLogger logger) = await BenchmarkAsync<IniFileLoadBenchmark>(
+            this.CancellationToken()
+        );
 
         this.Output.WriteLine(logger.GetLog());
 
